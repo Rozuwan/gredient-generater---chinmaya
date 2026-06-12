@@ -1,8 +1,6 @@
 const CONFIG = {
   MAX_STOPS: 10,
   MIN_STOPS: 2,
-  MAX_HISTORY: 20,
-  HISTORY_KEY: 'gradient-gen-history',
   CANVAS_WIDTH: 1920,
   CANVAS_HEIGHT: 1280,
   DEBOUNCE_MS: 300,
@@ -17,6 +15,8 @@ const BRAND_COLORS = [
 
 let stopIdCounter = 2;
 let copyTimeoutId = null;
+let activeToast = null;
+let activeToastTimeout = null;
 
 const state = {
   type: 'linear',
@@ -47,9 +47,6 @@ const anglePresets = $('angle-presets');
 const typeLinear = $('type-linear');
 const typeRadial = $('type-radial');
 const presetsGrid = $('presets-grid');
-const historyGrid = $('history-grid');
-const historyEmpty = $('history-empty');
-const clearHistoryBtn = $('clear-history-btn');
 const toastContainer = $('toast-container');
 
 function debounce(fn, delay) {
@@ -68,22 +65,12 @@ function clamp(val, min, max) {
   return Math.min(Math.max(val, min), max);
 }
 
-function formatTimeAgo(dateStr) {
-  const now = Date.now();
-  const then = new Date(dateStr).getTime();
-  const diff = Math.max(0, now - then);
-  const mins = Math.floor(diff / 60000);
-  if (mins < 1) return 'Just now';
-  if (mins < 60) return `${mins}m ago`;
-  const hrs = Math.floor(mins / 60);
-  if (hrs < 24) return `${hrs}h ago`;
-  const days = Math.floor(hrs / 24);
-  return `${days}d ago`;
-}
-
 function buildGradientCSS(type, angle, stops) {
   const sorted = [...stops].sort((a, b) => a.position - b.position);
-  const stopsStr = sorted.map(s => `${s.color} ${s.position}%`).join(', ');
+  const stopsStr = sorted.map(s => {
+    const pos = clamp(Math.round(s.position), 0, 100);
+    return `${s.color} ${pos}%`;
+  }).join(', ');
   if (type === 'radial') {
     return `radial-gradient(circle, ${stopsStr})`;
   }
@@ -195,6 +182,7 @@ const presets = [
     angle: 45,
     stops: [{ color: '#ff6b5a', position: 0 }, { color: '#ff4d8b', position: 100 }],
   },
+  
   {
     name: 'Warmth',
     type: 'linear',
@@ -221,7 +209,10 @@ const presets = [
 
 function getPresetCSS(preset) {
   const sorted = [...preset.stops].sort((a, b) => a.position - b.position);
-  const stopsStr = sorted.map(s => `${s.color} ${s.position}%`).join(', ');
+  const stopsStr = sorted.map(s => {
+    const pos = clamp(Math.round(s.position), 0, 100);
+    return `${s.color} ${pos}%`;
+  }).join(', ');
   if (preset.type === 'radial') {
     return `radial-gradient(circle, ${stopsStr})`;
   }
@@ -245,7 +236,8 @@ function setType(type) {
   if (state.type === type) return;
   state.type = type;
   renderAll();
-  scheduleHistorySave();
+  updateURL();
+
 }
 
 function setAngle(angle) {
@@ -258,7 +250,7 @@ function setAngle(angle) {
 
 function commitAngle(angle) {
   setAngle(angle);
-  scheduleHistorySave();
+
 }
 
 function addStop() {
@@ -280,7 +272,8 @@ function addStop() {
   renderStops();
   renderPreview();
   renderCSS();
-  scheduleHistorySave();
+  updateURL();
+
 }
 
 function removeStop(id) {
@@ -289,7 +282,8 @@ function removeStop(id) {
   renderStops();
   renderPreview();
   renderCSS();
-  scheduleHistorySave();
+  updateURL();
+
 }
 
 function updateStopColor(id, color) {
@@ -302,7 +296,8 @@ function updateStopColor(id, color) {
   if (picker) picker.value = color;
   renderPreview();
   renderCSS();
-  scheduleHistorySave();
+  updateURL();
+
 }
 
 function updateStopPosition(id, position) {
@@ -315,11 +310,12 @@ function updateStopPosition(id, position) {
   if (valueEl) valueEl.textContent = `${stop.position}%`;
   renderPreview();
   renderCSS();
+  updateURL();
 }
 
 function commitStopPosition(id, position) {
   updateStopPosition(id, position);
-  scheduleHistorySave();
+
 }
 
 function toggleLock(id) {
@@ -327,6 +323,7 @@ function toggleLock(id) {
   if (!stop) return;
   stop.locked = !stop.locked;
   renderStops();
+  updateURL();
   showToast(stop.locked ? 'Color locked' : 'Color unlocked', 'info');
 }
 
@@ -342,11 +339,22 @@ function randomGradient() {
   const numStops = Math.floor(Math.random() * 3) + 2;
   const stops = [];
   const usedPositions = new Set();
+  const range = 100;
+  const step = range / (numStops - 1);
   for (let i = 0; i < numStops; i++) {
     let pos;
-    do {
-      pos = Math.round(Math.random() * 100);
-    } while (usedPositions.has(pos));
+    if (i === 0) {
+      pos = 0;
+    } else if (i === numStops - 1) {
+      pos = 100;
+    } else {
+      const ideal = Math.round(i * step);
+      const wiggle = Math.floor(Math.random() * 21) - 10;
+      pos = clamp(ideal + wiggle, 1, 99);
+      while (usedPositions.has(pos)) {
+        pos = clamp(pos + (pos < 50 ? 1 : -1), 1, 99);
+      }
+    }
     usedPositions.add(pos);
     stops.push({
       id: generateId(),
@@ -361,7 +369,7 @@ function randomGradient() {
   state.stops = stops;
   renderAll();
   updateURL();
-  scheduleHistorySave();
+
   showToast('Random gradient generated', 'info');
 }
 
@@ -375,19 +383,21 @@ function reverseGradient() {
   renderStops();
   renderPreview();
   renderCSS();
-  scheduleHistorySave();
+  updateURL();
+
   showToast('Gradient reversed', 'info');
 }
 
 function shuffleColors() {
   state.stops = state.stops.map(s => {
-    if (s.locked) return s;
+    if (s.locked) return { ...s };
     return { ...s, color: randomHSL() };
   });
   renderStops();
   renderPreview();
   renderCSS();
-  scheduleHistorySave();
+  updateURL();
+
   showToast('Colors shuffled', 'info');
 }
 
@@ -408,7 +418,7 @@ function applyPreset(name) {
   }));
   renderAll();
   updateURL();
-  scheduleHistorySave();
+
 }
 
 function serializeState() {
@@ -450,90 +460,6 @@ function updateURL() {
 
 function loadFromURL() {
   return deserializeParams();
-}
-
-function saveToHistory() {
-  try {
-    const history = JSON.parse(localStorage.getItem(CONFIG.HISTORY_KEY) || '[]');
-    const entry = {
-      id: Date.now().toString(36),
-      type: state.type,
-      angle: state.angle,
-      stops: state.stops.map(s => ({
-        color: s.color,
-        position: s.position,
-      })),
-      timestamp: new Date().toISOString(),
-    };
-    history.unshift(entry);
-    while (history.length > CONFIG.MAX_HISTORY) history.pop();
-    localStorage.setItem(CONFIG.HISTORY_KEY, JSON.stringify(history));
-    renderHistory();
-  } catch {
-    /* localStorage may be unavailable */
-  }
-}
-
-const scheduleHistorySave = debounce(saveToHistory, CONFIG.DEBOUNCE_MS);
-
-function loadHistory() {
-  try {
-    return JSON.parse(localStorage.getItem(CONFIG.HISTORY_KEY) || '[]');
-  } catch {
-    return [];
-  }
-}
-
-function clearHistory() {
-  try {
-    localStorage.removeItem(CONFIG.HISTORY_KEY);
-    renderHistory();
-    showToast('History cleared', 'info');
-  } catch {
-    /* localStorage may be unavailable */
-  }
-}
-
-function renderHistory() {
-  const history = loadHistory();
-  if (history.length === 0) {
-    historyGrid.innerHTML = `
-      <div class="empty-state" id="history-empty">
-        <p>No gradient history yet. Start creating gradients and they'll appear here.</p>
-      </div>
-    `;
-    return;
-  }
-  const html = history.map((entry, index) => {
-    const bg = buildGradientCSS(entry.type, entry.angle, entry.stops);
-    return `
-      <div class="history-card" tabindex="0" role="button" data-index="${index}" aria-label="Restore gradient from ${formatTimeAgo(entry.timestamp)}">
-        <div class="history-thumb" style="background: ${bg}"></div>
-        <div class="history-info">
-          <span class="history-type">${entry.type === 'linear' ? 'Linear' : 'Radial'} · ${entry.angle}°</span>
-          <span class="history-time">${formatTimeAgo(entry.timestamp)}</span>
-        </div>
-      </div>
-    `;
-  }).join('');
-  historyGrid.innerHTML = html;
-}
-
-function restoreFromHistory(index) {
-  const history = loadHistory();
-  const entry = history[index];
-  if (!entry) return;
-  state.type = entry.type;
-  state.angle = entry.angle;
-  state.stops = entry.stops.map(s => ({
-    id: generateId(),
-    color: s.color,
-    position: s.position,
-    locked: false,
-  }));
-  renderAll();
-  updateURL();
-  showToast('Gradient restored from history', 'info');
 }
 
 function copyToClipboard(text, message) {
@@ -625,6 +551,16 @@ function downloadPNG() {
 
 function showToast(message, type) {
   type = type || 'success';
+
+  clearTimeout(activeToastTimeout);
+
+  if (activeToast) {
+    if (activeToast.parentNode) {
+      activeToast.parentNode.removeChild(activeToast);
+    }
+    activeToast = null;
+  }
+
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
   toast.setAttribute('role', 'status');
@@ -633,10 +569,13 @@ function showToast(message, type) {
     : '<span class="toast-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5M8 11v.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>';
   toast.innerHTML = `${icon}<span class="toast-message">${message}</span>`;
   toastContainer.appendChild(toast);
-  setTimeout(() => {
+  activeToast = toast;
+
+  activeToastTimeout = setTimeout(() => {
     toast.classList.add('toast-exit');
     toast.addEventListener('animationend', () => {
       if (toast.parentNode) toast.parentNode.removeChild(toast);
+      if (activeToast === toast) activeToast = null;
     }, { once: true });
   }, 3000);
 }
@@ -704,8 +643,6 @@ function setupEvents() {
   copyVarsBtn.addEventListener('click', copyCSSVariables);
   copyTailwindBtn.addEventListener('click', copyTailwind);
   downloadBtn.addEventListener('click', downloadPNG);
-  clearHistoryBtn.addEventListener('click', clearHistory);
-
   presetsGrid.addEventListener('click', (e) => {
     const card = e.target.closest('.preset-card');
     if (card && card.dataset.presetName) {
@@ -723,33 +660,15 @@ function setupEvents() {
     }
   });
 
-  historyGrid.addEventListener('click', (e) => {
-    const card = e.target.closest('.history-card');
-    if (card && card.dataset.index !== undefined) {
-      restoreFromHistory(parseInt(card.dataset.index, 10));
-    }
-  });
-
-  historyGrid.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      const card = e.target.closest('.history-card');
-      if (card && card.dataset.index !== undefined) {
-        e.preventDefault();
-        restoreFromHistory(parseInt(card.dataset.index, 10));
-      }
-    }
-  });
 }
 
 function init() {
   const restored = loadFromURL();
   renderPresets();
   renderAll();
-  renderHistory();
   setupEvents();
   if (!restored) {
     updateURL();
-    scheduleHistorySave();
   }
 }
 
