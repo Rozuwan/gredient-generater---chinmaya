@@ -3,28 +3,56 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gradient Generator</title>
+  <title>Gradient Generator — Create Beautiful CSS Gradients</title>
+  <meta name="description" content="Create, customize, and export beautiful CSS gradients. Linear and radial gradients with live preview, presets, history, and sharing.">
+  <meta property="og:title" content="Gradient Generator">
+  <meta property="og:description" content="Create beautiful CSS gradients with live preview.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://gradient-gen.example.com">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Gradient Generator">
+  <meta name="twitter:description" content="Create beautiful CSS gradients with live preview.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Gradient Generator",
+    "description": "Create, customize, and export beautiful CSS gradients with live preview.",
+    "applicationCategory": "DesignApplication",
+    "operatingSystem": "All",
+    "browserRequirements": "Requires JavaScript"
+  }
+  </script>
 </head>
 <body>
 
-  <header class="top-nav">
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="top-nav" role="banner">
     <div class="nav-inner">
-      <span class="nav-brand">Gradient Generator</span>
+      <span class="nav-brand" aria-label="Gradient Generator">Gradient Generator</span>
       <span class="nav-tagline">Create beautiful gradients</span>
     </div>
   </header>
 
-  <main class="main-content">
+  <main class="main-content" id="main-content" role="main">
     <div class="container">
       <div class="editor-layout">
 
-        <section class="preview-section">
+        <section class="preview-section" aria-label="Gradient preview">
           <div class="preview-card" id="preview-card">
             <div class="gradient-preview" id="gradient-preview" role="img" aria-label="Gradient preview"></div>
+          </div>
+          <div class="preview-actions">
+            <button class="btn btn-secondary preview-action-btn" id="download-btn" aria-label="Download gradient as PNG">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1v10M4 7l4 4 4-4M2 13h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              Download PNG
+            </button>
           </div>
         </section>
 
@@ -49,22 +77,47 @@
               <span class="angle-value" id="angle-value" aria-live="polite">45&deg;</span>
             </div>
             <input type="range" id="angle-slider" class="range-slider" min="0" max="360" value="45" aria-label="Gradient angle">
+            <div class="angle-presets" id="angle-presets" role="group" aria-label="Angle presets">
+              <button class="angle-preset-btn" data-angle="0" aria-label="0 degrees">0&deg;</button>
+              <button class="angle-preset-btn" data-angle="45" aria-label="45 degrees">45&deg;</button>
+              <button class="angle-preset-btn" data-angle="90" aria-label="90 degrees">90&deg;</button>
+              <button class="angle-preset-btn" data-angle="135" aria-label="135 degrees">135&deg;</button>
+              <button class="angle-preset-btn" data-angle="180" aria-label="180 degrees">180&deg;</button>
+            </div>
           </div>
 
-          <div class="control-actions">
+          <div class="control-actions" id="control-actions">
             <button class="btn btn-secondary" id="random-btn">Random</button>
+            <button class="btn btn-secondary" id="reverse-btn" aria-label="Reverse gradient order">Reverse</button>
+            <button class="btn btn-secondary" id="shuffle-btn" aria-label="Shuffle colors">Shuffle</button>
           </div>
 
           <div class="control-group">
-            <label class="control-label" for="css-output">CSS Code</label>
+            <span class="control-label">Export</span>
+            <div class="export-actions" id="export-actions">
+              <button class="btn btn-primary export-btn" id="copy-btn" aria-label="Copy CSS to clipboard">Copy CSS</button>
+              <button class="btn btn-secondary export-btn" id="copy-vars-btn" aria-label="Copy CSS variables to clipboard">CSS Variables</button>
+              <button class="btn btn-secondary export-btn" id="copy-tailwind-btn" aria-label="Copy Tailwind class to clipboard">Tailwind</button>
+            </div>
             <div class="css-output-wrapper">
-              <code class="css-output" id="css-output"></code>
-              <button class="btn btn-primary copy-btn" id="copy-btn" aria-label="Copy CSS to clipboard">Copy CSS</button>
+              <code class="css-output" id="css-output" tabindex="0" aria-label="Generated CSS code"></code>
             </div>
           </div>
         </section>
 
       </div>
+
+      <section class="history-section" id="history-section" aria-label="Gradient history">
+        <div class="section-header">
+          <h2 class="section-title">History</h2>
+          <button class="btn btn-text clear-history-btn" id="clear-history-btn" aria-label="Clear gradient history">Clear</button>
+        </div>
+        <div class="history-grid" id="history-grid" role="list">
+          <div class="empty-state" id="history-empty">
+            <p>No gradient history yet. Start creating gradients and they'll appear here.</p>
+          </div>
+        </div>
+      </section>
 
       <section class="presets-section" aria-label="Preset gradients">
         <h2 class="section-title">Presets</h2>
@@ -73,11 +126,13 @@
     </div>
   </main>
 
-  <footer class="footer">
+  <footer class="footer" role="contentinfo">
     <div class="container">
       <p class="footer-text">Gradient Generator &mdash; Built with the Clay design system</p>
     </div>
   </footer>
+
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
 
   <script src="script.js"></script>
 </body>

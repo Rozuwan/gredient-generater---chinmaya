@@ -1,10 +1,3 @@
-/* ==========================================================================
-   Clay Design System — Gradient Generator
-   ========================================================================== */
-
-/* --------------------------------------------------------------------------
-   1. Variables
-   -------------------------------------------------------------------------- */
 :root {
   --clay-canvas: #fffaf0;
   --clay-primary: #0a0a0a;
@@ -20,6 +13,8 @@
   --clay-surface-card: #f5f0e0;
   --clay-surface-strong: #ebe6d6;
   --clay-on-primary: #ffffff;
+  --clay-error: #ef4444;
+  --clay-success: #22c55e;
 
   --clay-pink: #ff4d8b;
   --clay-teal: #1a3a3a;
@@ -32,6 +27,7 @@
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
+  --rounded-sm: 6px;
   --rounded-md: 12px;
   --rounded-lg: 16px;
   --rounded-xl: 24px;
@@ -46,11 +42,11 @@
   --space-section: 96px;
 
   --max-content: 1280px;
+  --focus-ring: 0 0 0 2px var(--clay-canvas), 0 0 0 4px var(--clay-ink);
+  --transition-fast: 0.15s ease;
+  --transition-normal: 0.25s ease;
 }
 
-/* --------------------------------------------------------------------------
-   2. Reset & Base
-   -------------------------------------------------------------------------- */
 *,
 *::before,
 *::after {
@@ -63,6 +59,7 @@ html {
   font-size: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
 }
 
 body {
@@ -111,9 +108,30 @@ img, svg {
   max-width: 100%;
 }
 
-/* --------------------------------------------------------------------------
-   3. Layout
-   -------------------------------------------------------------------------- */
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--rounded-sm);
+}
+
+.skip-link {
+  position: absolute;
+  top: -100%;
+  left: var(--space-md);
+  background: var(--clay-ink);
+  color: var(--clay-on-primary);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded-md);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 1000;
+  transition: top var(--transition-fast);
+}
+
+.skip-link:focus {
+  top: var(--space-sm);
+}
+
 .container {
   max-width: var(--max-content);
   margin: 0 auto;
@@ -132,9 +150,6 @@ img, svg {
   align-items: start;
 }
 
-/* --------------------------------------------------------------------------
-   4. Top Navigation
-   -------------------------------------------------------------------------- */
 .top-nav {
   background-color: var(--clay-canvas);
   border-bottom: 1px solid var(--clay-hairline);
@@ -167,9 +182,6 @@ img, svg {
   color: var(--clay-muted);
 }
 
-/* --------------------------------------------------------------------------
-   5. Preview Card
-   -------------------------------------------------------------------------- */
 .preview-card {
   background-color: var(--clay-surface-card);
   border-radius: var(--rounded-xl);
@@ -182,12 +194,19 @@ img, svg {
 .gradient-preview {
   width: 100%;
   height: 100%;
-  transition: background 0.15s ease;
+  transition: background var(--transition-fast);
 }
 
-/* --------------------------------------------------------------------------
-   6. Controls
-   -------------------------------------------------------------------------- */
+.preview-actions {
+  margin-top: var(--space-md);
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.preview-action-btn {
+  flex: 1;
+}
+
 .controls-section {
   display: flex;
   flex-direction: column;
@@ -204,14 +223,10 @@ img, svg {
   font-size: 13px;
   font-weight: 500;
   color: var(--clay-muted);
-  letter-spacing: 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
-/* --------------------------------------------------------------------------
-   7. Buttons
-   -------------------------------------------------------------------------- */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -224,8 +239,9 @@ img, svg {
   padding: 12px 20px;
   height: 44px;
   border-radius: var(--rounded-md);
-  transition: background-color 0.15s ease, opacity 0.15s ease;
+  transition: background-color var(--transition-fast), opacity var(--transition-fast), box-shadow var(--transition-fast);
   white-space: nowrap;
+  user-select: none;
 }
 
 .btn-primary {
@@ -255,9 +271,22 @@ img, svg {
   background-color: var(--clay-surface-strong);
 }
 
-/* --------------------------------------------------------------------------
-   8. Type Toggle
-   -------------------------------------------------------------------------- */
+.btn-text {
+  background: none;
+  color: var(--clay-muted);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  height: auto;
+  border-radius: var(--rounded-sm);
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.btn-text:hover {
+  color: var(--clay-error);
+  background-color: transparent;
+}
+
 .type-toggle {
   display: inline-flex;
   background-color: var(--clay-surface-card);
@@ -276,7 +305,7 @@ img, svg {
   border-radius: var(--rounded-pill);
   color: var(--clay-muted);
   background: transparent;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .type-btn.active {
@@ -289,9 +318,6 @@ img, svg {
   color: var(--clay-body-strong);
 }
 
-/* --------------------------------------------------------------------------
-   9. Color Stops
-   -------------------------------------------------------------------------- */
 .color-stops {
   display: flex;
   flex-direction: column;
@@ -305,7 +331,11 @@ img, svg {
   padding: var(--space-sm);
   background-color: var(--clay-surface-card);
   border-radius: var(--rounded-md);
-  transition: background-color 0.15s ease;
+  transition: background-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.stop-row.is-locked {
+  box-shadow: inset 0 0 0 1px var(--clay-muted-soft);
 }
 
 .stop-color-wrap {
@@ -316,10 +346,10 @@ img, svg {
 .stop-swatch-btn {
   width: 36px;
   height: 36px;
-  border-radius: var(--rounded-sm, 8px);
+  border-radius: var(--rounded-sm);
   border: 2px solid var(--clay-hairline);
   cursor: pointer;
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
 }
 
 .stop-swatch-btn:hover {
@@ -381,30 +411,48 @@ img, svg {
   font-variant-numeric: tabular-nums;
 }
 
+.stop-lock-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rounded-sm);
+  color: var(--clay-muted-soft);
+  flex-shrink: 0;
+  transition: color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.stop-lock-btn:hover {
+  background-color: var(--clay-hairline);
+  color: var(--clay-muted);
+}
+
+.stop-lock-btn.is-locked {
+  color: var(--clay-ink);
+}
+
 .stop-remove-btn {
   width: 28px;
   height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--rounded-sm, 6px);
+  border-radius: var(--rounded-sm);
   color: var(--clay-muted);
   flex-shrink: 0;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 .stop-remove-btn:hover:not(:disabled) {
   background-color: var(--clay-hairline);
-  color: var(--clay-error, #ef4444);
+  color: var(--clay-error);
 }
 
 .add-stop-btn {
   width: 100%;
 }
 
-/* --------------------------------------------------------------------------
-   10. Angle Slider
-   -------------------------------------------------------------------------- */
 .angle-group {
   display: none;
 }
@@ -457,21 +505,41 @@ img, svg {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
 }
 
-/* --------------------------------------------------------------------------
-   11. Action Buttons Row
-   -------------------------------------------------------------------------- */
-.control-actions {
+.angle-presets {
   display: flex;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+.angle-preset-btn {
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: var(--rounded-pill);
+  background-color: var(--clay-surface-card);
+  color: var(--clay-muted);
+  border: 1px solid var(--clay-hairline);
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.angle-preset-btn:hover {
+  background-color: var(--clay-surface-strong);
+  color: var(--clay-body-strong);
+  border-color: var(--clay-muted-soft);
+}
+
+.angle-preset-btn:active {
+  background-color: var(--clay-ink);
+  color: var(--clay-on-primary);
+  border-color: var(--clay-ink);
+}
+
+.control-actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--space-sm);
 }
 
-.control-actions .btn {
-  flex: 1;
-}
-
-/* --------------------------------------------------------------------------
-   12. CSS Output
-   -------------------------------------------------------------------------- */
 .css-output-wrapper {
   position: relative;
 }
@@ -480,7 +548,6 @@ img, svg {
   display: block;
   width: 100%;
   padding: var(--space-md);
-  padding-right: 100px;
   background-color: var(--clay-surface-card);
   border: 1px solid var(--clay-hairline);
   border-radius: var(--rounded-md);
@@ -490,6 +557,7 @@ img, svg {
   color: var(--clay-body-strong);
   word-break: break-all;
   min-height: 60px;
+  user-select: all;
 }
 
 .copy-btn {
@@ -502,9 +570,99 @@ img, svg {
   background-color: var(--clay-pink);
 }
 
-/* --------------------------------------------------------------------------
-   13. Presets Section
-   -------------------------------------------------------------------------- */
+.export-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.export-btn {
+  flex: 1;
+  font-size: 12px;
+  padding: 8px 12px;
+  height: 36px;
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-lg);
+}
+
+.history-section {
+  margin-top: var(--space-xxl);
+  padding-top: var(--space-xxl);
+  border-top: 1px solid var(--clay-hairline);
+}
+
+.history-section .section-title {
+  margin-bottom: 0;
+}
+
+.history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: var(--space-sm);
+}
+
+.history-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  cursor: pointer;
+  border-radius: var(--rounded-lg);
+  overflow: hidden;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
+  background: var(--clay-surface-card);
+  border: 1px solid var(--clay-hairline);
+}
+
+.history-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.history-card:active {
+  transform: translateY(0);
+}
+
+.history-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+}
+
+.history-info {
+  padding: 0 var(--space-sm) var(--space-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.history-type {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--clay-body-strong);
+}
+
+.history-time {
+  font-size: 11px;
+  color: var(--clay-muted-soft);
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: var(--space-xl) var(--space-md);
+  color: var(--clay-muted-soft);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.empty-state p {
+  max-width: 360px;
+  margin: 0 auto;
+}
+
 .presets-section {
   margin-top: var(--space-xxl);
   padding-top: var(--space-xxl);
@@ -533,7 +691,7 @@ img, svg {
   cursor: pointer;
   border-radius: var(--rounded-lg);
   overflow: hidden;
-  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .preset-card:hover {
@@ -550,7 +708,7 @@ img, svg {
   aspect-ratio: 16 / 10;
   border-radius: var(--rounded-lg);
   border: 1px solid var(--clay-hairline);
-  transition: border-color 0.15s ease;
+  transition: border-color var(--transition-fast);
 }
 
 .preset-card:hover .preset-thumb {
@@ -564,9 +722,6 @@ img, svg {
   padding: 0 2px;
 }
 
-/* --------------------------------------------------------------------------
-   14. Footer
-   -------------------------------------------------------------------------- */
 .footer {
   background-color: var(--clay-surface-soft);
   padding: var(--space-xl) 0;
@@ -579,9 +734,80 @@ img, svg {
   text-align: center;
 }
 
-/* --------------------------------------------------------------------------
-   15. Responsive — Tablet
-   -------------------------------------------------------------------------- */
+.toast-container {
+  position: fixed;
+  bottom: var(--space-lg);
+  right: var(--space-lg);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  pointer-events: none;
+}
+
+.toast {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded-md);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.4;
+  min-width: 250px;
+  max-width: 380px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  animation: toast-in var(--transition-normal) ease forwards;
+}
+
+.toast.toast-exit {
+  animation: toast-out var(--transition-fast) ease forwards;
+}
+
+.toast-success {
+  background-color: var(--clay-ink);
+  color: var(--clay-on-primary);
+}
+
+.toast-info {
+  background-color: var(--clay-body);
+  color: var(--clay-on-primary);
+}
+
+.toast-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.toast-message {
+  flex: 1;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(8px) scale(0.96);
+  }
+}
+
 @media (max-width: 1024px) {
   .editor-layout {
     grid-template-columns: 1.1fr 1fr;
@@ -591,11 +817,12 @@ img, svg {
   .presets-grid {
     grid-template-columns: repeat(4, 1fr);
   }
+
+  .history-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
 }
 
-/* --------------------------------------------------------------------------
-   16. Responsive — Mobile
-   -------------------------------------------------------------------------- */
 @media (max-width: 768px) {
   .nav-tagline {
     display: none;
@@ -615,24 +842,52 @@ img, svg {
     position: static;
   }
 
-  .css-output {
-    padding-right: var(--space-md);
-    padding-bottom: 56px;
-    font-size: 12px;
+  .control-actions {
+    grid-template-columns: repeat(3, 1fr);
   }
 
-  .copy-btn {
-    top: auto;
-    right: var(--space-sm);
-    bottom: var(--space-sm);
+  .control-actions .btn {
+    padding: 10px 8px;
+    font-size: 12px;
+    height: 40px;
+  }
+
+  .export-actions {
+    flex-wrap: wrap;
+  }
+
+  .export-btn {
+    flex: 1;
+    min-width: 80px;
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  .css-output {
+    font-size: 12px;
   }
 
   .presets-grid {
     grid-template-columns: repeat(3, 1fr);
   }
 
+  .history-grid {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
   .section-title {
     font-size: 28px;
+  }
+
+  .toast-container {
+    left: var(--space-md);
+    right: var(--space-md);
+    bottom: var(--space-md);
+  }
+
+  .toast {
+    min-width: 0;
+    max-width: none;
   }
 }
 
@@ -660,5 +915,21 @@ img, svg {
 
   .section-title {
     font-size: 24px;
+  }
+
+  .control-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .control-actions .btn:nth-child(3) {
+    grid-column: 1 / -1;
+  }
+
+  .history-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .angle-presets {
+    justify-content: center;
   }
 }
