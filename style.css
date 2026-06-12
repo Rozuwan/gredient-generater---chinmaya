@@ -673,11 +673,11 @@ img, svg {
   min-width: 250px;
   max-width: 380px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
-  animation: toast-in var(--transition-normal) ease forwards;
+  animation: toast-in var(--transition-normal) forwards;
 }
 
 .toast.toast-exit {
-  animation: toast-out var(--transition-fast) ease forwards;
+  animation: toast-out var(--transition-fast) forwards;
 }
 
 .toast-success {

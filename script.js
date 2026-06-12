@@ -573,10 +573,10 @@ function showToast(message, type) {
 
   activeToastTimeout = setTimeout(() => {
     toast.classList.add('toast-exit');
-    activeToastTimeout = setTimeout(() => {
+    toast.addEventListener('animationend', () => {
       if (toast.parentNode) toast.parentNode.removeChild(toast);
       if (activeToast === toast) activeToast = null;
-    }, 200);
+    }, { once: true });
   }, 3000);
 }
 
