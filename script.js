@@ -3,10 +3,7 @@ const CONFIG = {
   MIN_STOPS: 2,
   CANVAS_WIDTH: 1920,
   CANVAS_HEIGHT: 1280,
-  DEBOUNCE_MS: 300,
 };
-
-const ANGLE_PRESETS = [0, 45, 90, 135, 180];
 
 const BRAND_COLORS = [
   '#ff4d8b', '#1a3a3a', '#b8a4ed', '#ffb084',
@@ -14,7 +11,6 @@ const BRAND_COLORS = [
 ];
 
 let stopIdCounter = 2;
-let copyTimeoutId = null;
 let activeToast = null;
 let activeToastTimeout = null;
 
@@ -48,14 +44,6 @@ const typeLinear = $('type-linear');
 const typeRadial = $('type-radial');
 const presetsGrid = $('presets-grid');
 const toastContainer = $('toast-container');
-
-function debounce(fn, delay) {
-  let timer;
-  return function (...args) {
-    clearTimeout(timer);
-    timer = setTimeout(() => fn.apply(this, args), delay);
-  };
-}
 
 function generateId() {
   return `s${stopIdCounter++}`;

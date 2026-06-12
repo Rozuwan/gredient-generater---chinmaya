@@ -2,7 +2,6 @@
   --clay-canvas: #fffaf0;
   --clay-primary: #0a0a0a;
   --clay-primary-active: #1f1f1f;
-  --clay-primary-disabled: #e5e5e5;
   --clay-ink: #0a0a0a;
   --clay-body: #3a3a3a;
   --clay-body-strong: #1a1a1a;
@@ -14,15 +13,6 @@
   --clay-surface-strong: #ebe6d6;
   --clay-on-primary: #ffffff;
   --clay-error: #ef4444;
-  --clay-success: #22c55e;
-
-  --clay-pink: #ff4d8b;
-  --clay-teal: #1a3a3a;
-  --clay-lavender: #b8a4ed;
-  --clay-peach: #ffb084;
-  --clay-ochre: #e8b94a;
-  --clay-mint: #a4d4c5;
-  --clay-coral: #ff6b5a;
 
   --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -269,22 +259,6 @@ img, svg {
 
 .btn-secondary:active {
   background-color: var(--clay-surface-strong);
-}
-
-.btn-text {
-  background: none;
-  color: var(--clay-muted);
-  font-size: 13px;
-  font-weight: 500;
-  padding: 6px 12px;
-  height: auto;
-  border-radius: var(--rounded-sm);
-  transition: color var(--transition-fast), background-color var(--transition-fast);
-}
-
-.btn-text:hover {
-  color: var(--clay-error);
-  background-color: transparent;
 }
 
 .type-toggle {
@@ -560,16 +534,6 @@ img, svg {
   user-select: all;
 }
 
-.copy-btn {
-  position: absolute;
-  top: var(--space-sm);
-  right: var(--space-sm);
-}
-
-.copy-btn.copied {
-  background-color: var(--clay-pink);
-}
-
 .export-actions {
   display: flex;
   gap: var(--space-sm);
@@ -769,7 +733,6 @@ img, svg {
   }
 
   .export-btn {
-    flex: 1;
     min-width: 80px;
     font-size: 11px;
     padding: 8px 10px;
