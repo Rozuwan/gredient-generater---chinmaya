@@ -1,1 +1,18 @@
+# Design docs
 DESIGN-clay.md
+
+# OS files
+Thumbs.db
+.DS_Store
+*.swp
+*.swo
+*~
+
+# IDE / Editor
+.vscode/
+.idea/
+*.sublime-*
+
+# Environment
+.env
+.env.local
