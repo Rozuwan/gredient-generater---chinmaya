@@ -1,0 +1,664 @@
+/* ==========================================================================
+   Clay Design System — Gradient Generator
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Variables
+   -------------------------------------------------------------------------- */
+:root {
+  --clay-canvas: #fffaf0;
+  --clay-primary: #0a0a0a;
+  --clay-primary-active: #1f1f1f;
+  --clay-primary-disabled: #e5e5e5;
+  --clay-ink: #0a0a0a;
+  --clay-body: #3a3a3a;
+  --clay-body-strong: #1a1a1a;
+  --clay-muted: #6a6a6a;
+  --clay-muted-soft: #9a9a9a;
+  --clay-hairline: #e5e5e5;
+  --clay-surface-soft: #faf5e8;
+  --clay-surface-card: #f5f0e0;
+  --clay-surface-strong: #ebe6d6;
+  --clay-on-primary: #ffffff;
+
+  --clay-pink: #ff4d8b;
+  --clay-teal: #1a3a3a;
+  --clay-lavender: #b8a4ed;
+  --clay-peach: #ffb084;
+  --clay-ochre: #e8b94a;
+  --clay-mint: #a4d4c5;
+  --clay-coral: #ff6b5a;
+
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  --rounded-md: 12px;
+  --rounded-lg: 16px;
+  --rounded-xl: 24px;
+  --rounded-pill: 9999px;
+
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-xxl: 48px;
+  --space-section: 96px;
+
+  --max-content: 1280px;
+}
+
+/* --------------------------------------------------------------------------
+   2. Reset & Base
+   -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--clay-body);
+  background-color: var(--clay-canvas);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  color: var(--clay-ink);
+  letter-spacing: -0.02em;
+}
+
+a {
+  color: var(--clay-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+button {
+  cursor: pointer;
+  font-family: var(--font-body);
+  border: none;
+  background: none;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+input, code, pre {
+  font-family: var(--font-body);
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   3. Layout
+   -------------------------------------------------------------------------- */
+.container {
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+.main-content {
+  flex: 1;
+  padding: var(--space-xxl) 0 var(--space-section);
+}
+
+.editor-layout {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+/* --------------------------------------------------------------------------
+   4. Top Navigation
+   -------------------------------------------------------------------------- */
+.top-nav {
+  background-color: var(--clay-canvas);
+  border-bottom: 1px solid var(--clay-hairline);
+  height: 64px;
+  display: flex;
+  align-items: center;
+}
+
+.nav-inner {
+  max-width: var(--max-content);
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.nav-brand {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  color: var(--clay-ink);
+  letter-spacing: -0.02em;
+}
+
+.nav-tagline {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--clay-muted);
+}
+
+/* --------------------------------------------------------------------------
+   5. Preview Card
+   -------------------------------------------------------------------------- */
+.preview-card {
+  background-color: var(--clay-surface-card);
+  border-radius: var(--rounded-xl);
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  position: sticky;
+  top: 88px;
+}
+
+.gradient-preview {
+  width: 100%;
+  height: 100%;
+  transition: background 0.15s ease;
+}
+
+/* --------------------------------------------------------------------------
+   6. Controls
+   -------------------------------------------------------------------------- */
+.controls-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.control-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.control-label {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--clay-muted);
+  letter-spacing: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* --------------------------------------------------------------------------
+   7. Buttons
+   -------------------------------------------------------------------------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  padding: 12px 20px;
+  height: 44px;
+  border-radius: var(--rounded-md);
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
+}
+
+.btn-primary {
+  background-color: var(--clay-primary);
+  color: var(--clay-on-primary);
+}
+
+.btn-primary:hover {
+  background-color: var(--clay-primary-active);
+}
+
+.btn-primary:active {
+  background-color: var(--clay-primary);
+}
+
+.btn-secondary {
+  background-color: var(--clay-canvas);
+  color: var(--clay-ink);
+  border: 1px solid var(--clay-hairline);
+}
+
+.btn-secondary:hover {
+  background-color: var(--clay-surface-card);
+}
+
+.btn-secondary:active {
+  background-color: var(--clay-surface-strong);
+}
+
+/* --------------------------------------------------------------------------
+   8. Type Toggle
+   -------------------------------------------------------------------------- */
+.type-toggle {
+  display: inline-flex;
+  background-color: var(--clay-surface-card);
+  border-radius: var(--rounded-pill);
+  padding: 3px;
+  gap: 2px;
+  width: fit-content;
+}
+
+.type-btn {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 8px 20px;
+  border-radius: var(--rounded-pill);
+  color: var(--clay-muted);
+  background: transparent;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.type-btn.active {
+  background-color: var(--clay-canvas);
+  color: var(--clay-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.type-btn:hover:not(.active) {
+  color: var(--clay-body-strong);
+}
+
+/* --------------------------------------------------------------------------
+   9. Color Stops
+   -------------------------------------------------------------------------- */
+.color-stops {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.stop-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-sm);
+  background-color: var(--clay-surface-card);
+  border-radius: var(--rounded-md);
+  transition: background-color 0.15s ease;
+}
+
+.stop-color-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.stop-swatch-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: var(--rounded-sm, 8px);
+  border: 2px solid var(--clay-hairline);
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.stop-swatch-btn:hover {
+  border-color: var(--clay-muted-soft);
+}
+
+.stop-color-picker {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.stop-position-wrap {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.stop-position-slider {
+  flex: 1;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--clay-hairline);
+  border-radius: 2px;
+  outline: none;
+}
+
+.stop-position-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--clay-ink);
+  cursor: pointer;
+  border: 2px solid var(--clay-canvas);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.stop-position-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--clay-ink);
+  cursor: pointer;
+  border: 2px solid var(--clay-canvas);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.stop-position-value {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--clay-muted);
+  min-width: 36px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.stop-remove-btn {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--rounded-sm, 6px);
+  color: var(--clay-muted);
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.stop-remove-btn:hover:not(:disabled) {
+  background-color: var(--clay-hairline);
+  color: var(--clay-error, #ef4444);
+}
+
+.add-stop-btn {
+  width: 100%;
+}
+
+/* --------------------------------------------------------------------------
+   10. Angle Slider
+   -------------------------------------------------------------------------- */
+.angle-group {
+  display: none;
+}
+
+.angle-group.visible {
+  display: flex;
+}
+
+.angle-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.angle-value {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--clay-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.range-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--clay-hairline);
+  border-radius: 3px;
+  outline: none;
+}
+
+.range-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--clay-ink);
+  cursor: pointer;
+  border: 3px solid var(--clay-canvas);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+.range-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--clay-ink);
+  cursor: pointer;
+  border: 3px solid var(--clay-canvas);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   11. Action Buttons Row
+   -------------------------------------------------------------------------- */
+.control-actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.control-actions .btn {
+  flex: 1;
+}
+
+/* --------------------------------------------------------------------------
+   12. CSS Output
+   -------------------------------------------------------------------------- */
+.css-output-wrapper {
+  position: relative;
+}
+
+.css-output {
+  display: block;
+  width: 100%;
+  padding: var(--space-md);
+  padding-right: 100px;
+  background-color: var(--clay-surface-card);
+  border: 1px solid var(--clay-hairline);
+  border-radius: var(--rounded-md);
+  font-family: 'SF Mono', 'Fira Code', 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--clay-body-strong);
+  word-break: break-all;
+  min-height: 60px;
+}
+
+.copy-btn {
+  position: absolute;
+  top: var(--space-sm);
+  right: var(--space-sm);
+}
+
+.copy-btn.copied {
+  background-color: var(--clay-pink);
+}
+
+/* --------------------------------------------------------------------------
+   13. Presets Section
+   -------------------------------------------------------------------------- */
+.presets-section {
+  margin-top: var(--space-xxl);
+  padding-top: var(--space-xxl);
+  border-top: 1px solid var(--clay-hairline);
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--clay-ink);
+  margin-bottom: var(--space-lg);
+}
+
+.presets-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-md);
+}
+
+.preset-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  cursor: pointer;
+  border-radius: var(--rounded-lg);
+  overflow: hidden;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.preset-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.preset-card:active {
+  transform: translateY(0);
+}
+
+.preset-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: var(--rounded-lg);
+  border: 1px solid var(--clay-hairline);
+  transition: border-color 0.15s ease;
+}
+
+.preset-card:hover .preset-thumb {
+  border-color: var(--clay-muted-soft);
+}
+
+.preset-name {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--clay-body);
+  padding: 0 2px;
+}
+
+/* --------------------------------------------------------------------------
+   14. Footer
+   -------------------------------------------------------------------------- */
+.footer {
+  background-color: var(--clay-surface-soft);
+  padding: var(--space-xl) 0;
+  margin-top: auto;
+}
+
+.footer-text {
+  font-size: 14px;
+  color: var(--clay-muted);
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   15. Responsive — Tablet
+   -------------------------------------------------------------------------- */
+@media (max-width: 1024px) {
+  .editor-layout {
+    grid-template-columns: 1.1fr 1fr;
+    gap: var(--space-lg);
+  }
+
+  .presets-grid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   16. Responsive — Mobile
+   -------------------------------------------------------------------------- */
+@media (max-width: 768px) {
+  .nav-tagline {
+    display: none;
+  }
+
+  .main-content {
+    padding: var(--space-lg) 0 var(--space-xxl);
+  }
+
+  .editor-layout {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+
+  .preview-card {
+    aspect-ratio: 16 / 9;
+    position: static;
+  }
+
+  .css-output {
+    padding-right: var(--space-md);
+    padding-bottom: 56px;
+    font-size: 12px;
+  }
+
+  .copy-btn {
+    top: auto;
+    right: var(--space-sm);
+    bottom: var(--space-sm);
+  }
+
+  .presets-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .section-title {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 480px) {
+  .presets-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .container {
+    padding: 0 var(--space-md);
+  }
+
+  .type-btn {
+    padding: 8px 16px;
+    font-size: 13px;
+  }
+
+  .stop-row {
+    flex-wrap: wrap;
+  }
+
+  .stop-position-wrap {
+    min-width: 0;
+  }
+
+  .section-title {
+    font-size: 24px;
+  }
+}

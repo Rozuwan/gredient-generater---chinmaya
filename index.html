@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gradient Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="top-nav">
+    <div class="nav-inner">
+      <span class="nav-brand">Gradient Generator</span>
+      <span class="nav-tagline">Create beautiful gradients</span>
+    </div>
+  </header>
+
+  <main class="main-content">
+    <div class="container">
+      <div class="editor-layout">
+
+        <section class="preview-section">
+          <div class="preview-card" id="preview-card">
+            <div class="gradient-preview" id="gradient-preview" role="img" aria-label="Gradient preview"></div>
+          </div>
+        </section>
+
+        <section class="controls-section" aria-label="Gradient controls">
+          <div class="control-group">
+            <span class="control-label" id="type-label">Type</span>
+            <div class="type-toggle" role="radiogroup" aria-labelledby="type-label">
+              <button class="type-btn active" data-type="linear" role="radio" aria-checked="true" id="type-linear">Linear</button>
+              <button class="type-btn" data-type="radial" role="radio" aria-checked="false" id="type-radial">Radial</button>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <span class="control-label">Color Stops</span>
+            <div class="color-stops" id="color-stops" role="list" aria-label="Color stops"></div>
+            <button class="btn btn-secondary add-stop-btn" id="add-stop-btn" aria-label="Add color stop">+ Add Stop</button>
+          </div>
+
+          <div class="control-group angle-group" id="angle-group">
+            <div class="angle-header">
+              <label class="control-label" for="angle-slider">Angle</label>
+              <span class="angle-value" id="angle-value" aria-live="polite">45&deg;</span>
+            </div>
+            <input type="range" id="angle-slider" class="range-slider" min="0" max="360" value="45" aria-label="Gradient angle">
+          </div>
+
+          <div class="control-actions">
+            <button class="btn btn-secondary" id="random-btn">Random</button>
+          </div>
+
+          <div class="control-group">
+            <label class="control-label" for="css-output">CSS Code</label>
+            <div class="css-output-wrapper">
+              <code class="css-output" id="css-output"></code>
+              <button class="btn btn-primary copy-btn" id="copy-btn" aria-label="Copy CSS to clipboard">Copy CSS</button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+
+      <section class="presets-section" aria-label="Preset gradients">
+        <h2 class="section-title">Presets</h2>
+        <div class="presets-grid" id="presets-grid" role="list"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p class="footer-text">Gradient Generator &mdash; Built with the Clay design system</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
