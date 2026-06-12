@@ -25,6 +25,39 @@ const state = {
 
 const $ = (id) => document.getElementById(id);
 
+const STORAGE_KEY = 'gradient-gen-theme';
+
+function getPreferredTheme() {
+  const stored = localStorage.getItem(STORAGE_KEY);
+  if (stored === 'dark' || stored === 'light') return stored;
+  if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    return 'dark';
+  }
+  return 'light';
+}
+
+function applyTheme(theme) {
+  const html = document.documentElement;
+  const isDark = theme === 'dark';
+  html.classList.toggle('dark', isDark);
+  localStorage.setItem(STORAGE_KEY, theme);
+
+  const sun = document.querySelector('.theme-icon-sun');
+  const moon = document.querySelector('.theme-icon-moon');
+  if (sun) sun.style.display = isDark ? 'none' : '';
+  if (moon) moon.style.display = isDark ? '' : 'none';
+}
+
+function toggleTheme() {
+  const html = document.documentElement;
+  const next = html.classList.contains('dark') ? 'light' : 'dark';
+  html.classList.add('theme-transitioning');
+  applyTheme(next);
+  setTimeout(() => {
+    html.classList.remove('theme-transitioning');
+  }, 400);
+}
+
 const previewEl = $('gradient-preview');
 const colorStopsEl = $('color-stops');
 const cssOutputEl = $('css-output');
@@ -648,9 +681,15 @@ function setupEvents() {
     }
   });
 
+  const themeToggle = $('theme-toggle');
+  if (themeToggle) {
+    themeToggle.addEventListener('click', toggleTheme);
+  }
+
 }
 
 function init() {
+  applyTheme(getPreferredTheme());
   const restored = loadFromURL();
   renderPresets();
   renderAll();
